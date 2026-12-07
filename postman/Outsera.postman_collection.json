@@ -1,0 +1,283 @@
+{
+  "info": {
+    "name": "Outsera Awards 1.0.0",
+    "description": "Ative test-data. Selecione os arquivos locais nos passos 03 e 05 (pasta postman) antes de executar a coleção na ordem.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:8080"
+    }
+  ],
+  "item": [
+    {
+      "name": "01 - Restaurar base original",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json, application/problem+json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/movies/reset"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Resposta esperada\", () => pm.expect(pm.response.json()).to.deep.equal({\"message\": \"Massa original restaurada\", \"totalMovies\": 206, \"totalWinners\": 42}));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 - Consultar base original",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json, application/problem+json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/awards/intervals"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Resposta esperada\", () => pm.expect(pm.response.json()).to.deep.equal({\"min\": [{\"producer\": \"Joel Silver\", \"interval\": 1, \"previousWin\": 1990, \"followingWin\": 1991}], \"max\": [{\"producer\": \"Matthew Vaughn\", \"interval\": 13, \"previousWin\": 2002, \"followingWin\": 2015}]}));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 - Importar CSV alternativo",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json, application/problem+json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/movies/import",
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "file",
+              "type": "file",
+              "src": "teste-filmes.csv"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Resposta esperada\", () => pm.expect(pm.response.json()).to.deep.equal({\"message\": \"Importação realizada com sucesso\", \"totalMovies\": 8, \"totalWinners\": 7}));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 - Consultar base alternativa",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json, application/problem+json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/awards/intervals"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Resposta esperada\", () => pm.expect(pm.response.json()).to.deep.equal({\"min\": [{\"producer\": \"Carlos\", \"interval\": 1, \"previousWin\": 2000, \"followingWin\": 2001}, {\"producer\": \"Marcos\", \"interval\": 1, \"previousWin\": 2015, \"followingWin\": 2016}], \"max\": [{\"producer\": \"Roberto\", \"interval\": 20, \"previousWin\": 2000, \"followingWin\": 2020}]}));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 - Importar CSV inválido",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json, application/problem+json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/movies/import",
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "file",
+              "type": "file",
+              "src": "teste-invalido.csv"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"ProblemDetail\", () => pm.expect(pm.response.json().status).to.equal(400));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 - Confirmar rollback",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json, application/problem+json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/awards/intervals"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Resposta esperada\", () => pm.expect(pm.response.json()).to.deep.equal({\"min\": [{\"producer\": \"Carlos\", \"interval\": 1, \"previousWin\": 2000, \"followingWin\": 2001}, {\"producer\": \"Marcos\", \"interval\": 1, \"previousWin\": 2015, \"followingWin\": 2016}], \"max\": [{\"producer\": \"Roberto\", \"interval\": 20, \"previousWin\": 2000, \"followingWin\": 2020}]}));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "07 - Restaurar base original",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json, application/problem+json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/movies/reset"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Resposta esperada\", () => pm.expect(pm.response.json()).to.deep.equal({\"message\": \"Massa original restaurada\", \"totalMovies\": 206, \"totalWinners\": 42}));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "08 - Conferir restauração",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json, application/problem+json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/awards/intervals"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Resposta esperada\", () => pm.expect(pm.response.json()).to.deep.equal({\"min\": [{\"producer\": \"Joel Silver\", \"interval\": 1, \"previousWin\": 1990, \"followingWin\": 1991}], \"max\": [{\"producer\": \"Matthew Vaughn\", \"interval\": 13, \"previousWin\": 2002, \"followingWin\": 2015}]}));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "09 - Rota inexistente",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json, application/problem+json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/awards/unknown"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "10 - Método não permitido",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json, application/problem+json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/awards/intervals"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 405\", () => pm.response.to.have.status(405));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

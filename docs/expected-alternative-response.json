@@ -1,0 +1,24 @@
+{
+  "min": [
+    {
+      "producer": "Carlos",
+      "interval": 1,
+      "previousWin": 2000,
+      "followingWin": 2001
+    },
+    {
+      "producer": "Marcos",
+      "interval": 1,
+      "previousWin": 2015,
+      "followingWin": 2016
+    }
+  ],
+  "max": [
+    {
+      "producer": "Roberto",
+      "interval": 20,
+      "previousWin": 2000,
+      "followingWin": 2020
+    }
+  ]
+}
