@@ -5,10 +5,17 @@ API REST de consulta aos intervalos entre prêmios consecutivos de produtores na
 ## Pré-requisitos
 
 - JDK 21; Maven 3.9.x recomendado; acesso ao Maven Central na primeira execução.
-- Git para publicar o código. Postman é opcional. Não é necessário instalar banco de dados.
+- Git para clonar o projeto. Postman é opcional. Não é necessário instalar banco de dados.
 - Verifique `java -version` e `mvn -version` (Java 21 em ambos).
-- IntelliJ: File > Project Structure > SDK 21; Settings > Build Tools > Maven: Maven home Bundled ou instalação local, Importing JDK 21 e Runner JRE 21. Abra o `pom.xml` como projeto Maven e sincronize. O terminal usa JAVA_HOME/PATH, independentemente da configuração da IDE. No Windows, `where.exe java` identifica o executável prioritário. Coloque `%JAVA_HOME%\bin` antes dos caminhos de JDKs antigos no Path do sistema; feche e reabra a IDE. `UnsupportedClassVersionError` (65.0 versus 61.0) indica JAR Java 21 executado com Java 17; não requer mudança no POM.
-- Use settings.xml sem mirrors corporativos para este projeto. Maven Central é o repositório padrão.
+- IntelliJ (opcional): selecione o JDK 21 no Project Structure e nas configurações de execução e importação do Maven. Abra o `pom.xml` como projeto Maven.
+- Use uma configuração Maven com acesso ao Maven Central.
+
+## Clonar o projeto
+
+```bash
+git clone https://github.com/thiagolimajre/outsera-awards.git
+cd outsera-awards
+```
 
 ## Executar
 
@@ -153,22 +160,20 @@ BUILD SUCCESS
 Total time: 16.001 s
 ```
 
-Os relatórios Surefire do projeto confirmam 4 + 8 + 12 testes aprovados; o JAR foi gerado. Consulte `target/surefire-reports/` após executar a suíte. Logs de erro em testes de startup inválido são esperados se o teste for aprovado. A Collection ampliada contém 16 requisições. O fluxo equivalente foi validado com chamadas HTTP reais ao JAR do projeto, incluindo os códigos de status e os JSONs esperados; falta executar a coleção no aplicativo Postman.
+Os relatórios Surefire confirmam 4 + 8 + 12 testes aprovados. Consulte `target/surefire-reports/` após executar a suíte. Logs de erro em testes de startup inválido são esperados se o teste for aprovado.
 
-## Publicação Git
+A reprodutibilidade também foi verificada em 07/12/2026, às 20:22:42 (UTC-03:00), a partir de um clone local limpo do commit inicial, com Java 21.0.2:
 
-A versão do POM é 1.0.0. Antes de publicar, revise `git status`, `git ls-files` e `git log --oneline`; não inclua `target/`, `.idea/`, configurações locais, credenciais ou logs. O `.gitignore` não retira arquivos já rastreados. Execute novamente `mvn clean verify`. Se o projeto ainda não possui repositório Git, inicialize-o assim:
-
-```powershell
-git init -b main
-git add README.md .gitignore pom.xml docs postman src
-git commit -m "Implementa API de intervalos e gestao de massas"
-git remote add origin https://github.com/SEU-USUARIO/outsera-awards.git
-git push -u origin main
+```text
+Tests run: 24, Failures: 0, Errors: 0, Skipped: 0
+BUILD SUCCESS
+Total time: 14.777 s
 ```
 
-Crie antes um repositório remoto vazio e substitua a URL. Se já existir um repositório Git, não reinicialize nem descarte o histórico: revise-o, adicione os arquivos alterados, faça commit e configure o remoto existente se necessário. A publicação remota exige suas credenciais e não foi realizada. Revise o código e execute os testes antes de entregar.
+O JAR executável foi gerado sem depender de arquivos da IDE. A verificação utilizou o ambiente Maven local do desenvolvedor. A coleção Postman contém 16 requisições; o fluxo HTTP equivalente foi conferido anteriormente no JAR, mas os scripts ainda não foram executados no aplicativo Postman.
 
-O registro real da assistência por IA está em [docs/AI_USAGE.md](docs/AI_USAGE.md).
+## Uso de IA
+
+O registro das interações, decisões técnicas e validações está em [docs/AI_USAGE.md](docs/AI_USAGE.md).
 
 Referência de compatibilidade Springdoc: https://springdoc.org/v2/ e https://central.sonatype.com/artifact/org.springdoc/springdoc-openapi-starter-webmvc-ui/2.8.14.

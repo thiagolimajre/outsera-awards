@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "Outsera Awards 1.0.0",
-    "description": "Ative test-data. Selecione os arquivos locais nos passos 03 e 05 (pasta postman) antes de executar a coleção na ordem.",
+    "description": "Outsera Awards 1.0.0. Execute com profile test-data, em ordem de 01 a 16. Selecione os quatro CSVs locais nos passos 03, 05, 11 e 13. O passo 05 espera HTTP 400; os passos 09 e 10 esperam 404 e 405. A coleção encerra restaurando a base original.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -274,6 +274,176 @@
             "type": "text/javascript",
             "exec": [
               "pm.test(\"HTTP 405\", () => pm.response.to.have.status(405));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "11 - Importar CSV com empates",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json, application/problem+json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/movies/import",
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "file",
+              "type": "file",
+              "src": "teste-empates.csv"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Resposta esperada\", () => pm.expect(pm.response.json()).to.deep.equal({\"message\": \"Importação realizada com sucesso\", \"totalMovies\": 8, \"totalWinners\": 7}));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "12 - Validar empates em min e max",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json, application/problem+json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/awards/intervals"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Resposta esperada\", () => pm.expect(pm.response.json()).to.deep.equal({\"min\": [{\"producer\": \"Carlos\", \"interval\": 1, \"previousWin\": 2000, \"followingWin\": 2001}, {\"producer\": \"Roberto\", \"interval\": 1, \"previousWin\": 2010, \"followingWin\": 2011}], \"max\": [{\"producer\": \"Carlos\", \"interval\": 19, \"previousWin\": 2001, \"followingWin\": 2020}, {\"producer\": \"Marcos\", \"interval\": 19, \"previousWin\": 1990, \"followingWin\": 2009}]}));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "13 - Importar CSV sem intervalos",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json, application/problem+json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/movies/import",
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "file",
+              "type": "file",
+              "src": "teste-sem-intervalos.csv"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Resposta esperada\", () => pm.expect(pm.response.json()).to.deep.equal({\"message\": \"Importação realizada com sucesso\", \"totalMovies\": 3, \"totalWinners\": 3}));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "14 - Validar arrays vazios",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json, application/problem+json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/awards/intervals"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Resposta esperada\", () => pm.expect(pm.response.json()).to.deep.equal({\"min\": [], \"max\": []}));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "15 - Restaurar base original",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json, application/problem+json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/movies/reset"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Resposta esperada\", () => pm.expect(pm.response.json()).to.deep.equal({\"message\": \"Massa original restaurada\", \"totalMovies\": 206, \"totalWinners\": 42}));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "16 - Conferir restauração final",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json, application/problem+json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/awards/intervals"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Resposta esperada\", () => pm.expect(pm.response.json()).to.deep.equal({\"min\": [{\"producer\": \"Joel Silver\", \"interval\": 1, \"previousWin\": 1990, \"followingWin\": 1991}], \"max\": [{\"producer\": \"Matthew Vaughn\", \"interval\": 13, \"previousWin\": 2002, \"followingWin\": 2015}]}));"
             ]
           }
         }
